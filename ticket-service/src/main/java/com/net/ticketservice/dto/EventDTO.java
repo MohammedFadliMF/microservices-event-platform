@@ -18,6 +18,8 @@ public class EventDTO {
     private Integer capacity;
     private String organizerKeycloakId;
     private Double price;
+    private Double vipPrice;
+    private Double earlyBirdPrice;
     private Integer availableTickets;
     private EventStatus status;
 }

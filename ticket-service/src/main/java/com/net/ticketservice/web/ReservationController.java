@@ -10,70 +10,83 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
+
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/reservations")
 @RequiredArgsConstructor
 @Tag(name = "Reservations", description = "Reservation management APIs")
-@SecurityRequirement(name = "bearer-jwt")
+@SecurityRequirement(name = "bearerAuth")
 public class ReservationController {
 
     private final ReservationService reservationService;
 
     @PostMapping
     @PreAuthorize("hasAnyAuthority('USER', 'ORGANIZER', 'ADMIN')")
-    @Operation(summary = "Create a new reservation ( User, Organizer, Admin )")
+    @Operation(summary = "Create a new multi-item reservation (USER, ORGANIZER, ADMIN)")
     public ResponseEntity<ReservationDTO> createReservation(
             @Valid @RequestBody CreateReservationRequest request,
             @AuthenticationPrincipal Jwt jwt) {
 
-        String userKeycloakId = jwt.getSubject();
-        ReservationDTO reservation = reservationService.createReservation(request, userKeycloakId);
+        ReservationDTO reservation = reservationService.createReservation(request, jwt.getSubject());
         return ResponseEntity.status(HttpStatus.CREATED).body(reservation);
     }
 
     @PatchMapping("/{id}/confirm")
     @PreAuthorize("hasAnyAuthority('ADMIN', 'ORGANIZER')")
-    @Operation(summary = "Confirm a reservation ( Admin, Organizer )")
+    @Operation(summary = "Confirm a reservation (ADMIN, ORGANIZER)")
     public ResponseEntity<ReservationDTO> confirmReservation(@PathVariable Long id) {
-        ReservationDTO reservation = reservationService.confirmReservation(id);
-        return ResponseEntity.ok(reservation);
+        return ResponseEntity.ok(reservationService.confirmReservation(id));
     }
 
     @PatchMapping("/{id}/cancel")
     @PreAuthorize("hasAnyAuthority('USER', 'ADMIN')")
-    @Operation(summary = "Cancel a reservation ( User, Admin )")
-    public ResponseEntity<Void> cancelReservation(@PathVariable Long id) {
-        reservationService.cancelReservation(id);
+    @Operation(summary = "Cancel a reservation (USER owner, ADMIN)")
+    public ResponseEntity<Void> cancelReservation(
+            @PathVariable Long id,
+            @AuthenticationPrincipal Jwt jwt,
+            Authentication authentication) {
+
+        reservationService.cancelReservation(id, jwt.getSubject(), isAdmin(authentication));
         return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/my-reservations")
     @PreAuthorize("hasAnyAuthority('USER', 'ORGANIZER', 'ADMIN')")
-    @Operation(summary = "Get user's reservations ( User, Organizer, Admin )")
+    @Operation(summary = "Get user's reservations (USER, ORGANIZER, ADMIN)")
     public ResponseEntity<List<ReservationDTO>> getUserReservations(@AuthenticationPrincipal Jwt jwt) {
-        String userKeycloakId = jwt.getSubject();
-        List<ReservationDTO> reservations = reservationService.getUserReservations(userKeycloakId);
-        return ResponseEntity.ok(reservations);
+        return ResponseEntity.ok(reservationService.getUserReservations(jwt.getSubject()));
     }
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyAuthority('USER', 'ORGANIZER', 'ADMIN')")
-    @Operation(summary = "Get reservation by ID ( User, Organizer, Admin )")
-    public ResponseEntity<ReservationDTO> getReservationById(@PathVariable Long id) {
-        ReservationDTO reservation = reservationService.getReservationById(id);
-        return ResponseEntity.ok(reservation);
+    @Operation(summary = "Get reservation by ID (USER owner, ADMIN)")
+    public ResponseEntity<ReservationDTO> getReservationById(
+            @PathVariable Long id,
+            @AuthenticationPrincipal Jwt jwt,
+            Authentication authentication) {
+
+        return ResponseEntity.ok(reservationService.getReservationById(id, jwt.getSubject(), isAdmin(authentication)));
     }
 
     @GetMapping("/event/{eventId}")
     @PreAuthorize("hasAnyAuthority('ORGANIZER', 'ADMIN')")
-    @Operation(summary = "Get reservations for an event (ORGANIZER, ADMIN )")
-    public ResponseEntity<List<ReservationDTO>> getEventReservations(@PathVariable Long eventId) {
-        List<ReservationDTO> reservations = reservationService.getEventReservations(eventId);
-        return ResponseEntity.ok(reservations);
+    @Operation(summary = "Get reservations for an event (ORGANIZER owner, ADMIN)")
+    public ResponseEntity<List<ReservationDTO>> getEventReservations(
+            @PathVariable Long eventId,
+            @AuthenticationPrincipal Jwt jwt,
+            Authentication authentication) {
+
+        return ResponseEntity.ok(reservationService.getEventReservations(eventId, jwt.getSubject(), isAdmin(authentication)));
+    }
+
+    private boolean isAdmin(Authentication authentication) {
+        return authentication != null && authentication.getAuthorities().stream()
+                .anyMatch(a -> "ADMIN".equals(a.getAuthority()));
     }
 }

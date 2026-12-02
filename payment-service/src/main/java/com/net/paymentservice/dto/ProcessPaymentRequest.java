@@ -19,8 +19,7 @@ public class ProcessPaymentRequest {
     @DecimalMin(value = "0.01", message = "Amount must be positive")
     private Double amount;
 
-    @NotBlank(message = "Payment method is required")
-    @Enumerated(EnumType.STRING)
+    @NotNull(message = "Payment method is required")
     private PaymentMethod paymentMethod;
 
     private String cardNumber;

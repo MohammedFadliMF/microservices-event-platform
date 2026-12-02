@@ -74,7 +74,7 @@ public class PaymentService {
         Payment payment = paymentRepository.findById(paymentId)
                 .orElseThrow(() -> new RuntimeException("Payment not found"));
 
-        if (!payment.getStatus().equals("COMPLETED")) {
+        if (payment.getStatus() != PaymentStatus.COMPLETED) {
             throw new RuntimeException("Only completed payments can be refunded");
         }
 

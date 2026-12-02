@@ -37,8 +37,14 @@ public class Event {
     @Column(nullable = false)
     private String organizerKeycloakId;
 
+    private String organizerName;
+
     @Column(nullable = false)
     private Double price;
+
+    private Double vipPrice;
+
+    private Double earlyBirdPrice;
 
     private Integer availableTickets;
 
