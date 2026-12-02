@@ -6,7 +6,7 @@ import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 
-@FeignClient(name= "TICKER-SERVICE")
+@FeignClient(name = "TICKET-SERVICE")
 public interface TicketRestClient {
     @GetMapping("/api/tickets/reservation/{id}")
     @CircuitBreaker(name = "ReservationService",fallbackMethod = "getDefaultReservation")

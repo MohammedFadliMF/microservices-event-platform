@@ -15,6 +15,7 @@ import java.util.Arrays;
 
 @Configuration
 @EnableWebSecurity
+@org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity(prePostEnabled = true)
 public class SecurityConfig {
         private JwtAuthConverter jwtAuthConverter;
 
@@ -48,7 +49,7 @@ public class SecurityConfig {
         @Bean
         CorsConfigurationSource corsConfigurationSource() {
                 CorsConfiguration corsConfig = new CorsConfiguration();
-                corsConfig.setAllowedOrigins(Arrays.asList("*"));
+                corsConfig.setAllowedOriginPatterns(Arrays.asList("*"));
                 corsConfig.setAllowedMethods(Arrays.asList("*"));
                 corsConfig.setAllowedHeaders(Arrays.asList("*"));
                 corsConfig.setExposedHeaders(Arrays.asList("*"));

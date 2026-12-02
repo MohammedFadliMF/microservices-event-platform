@@ -20,7 +20,10 @@ public class TicketQR {
     @JoinColumn(name = "ticket_id", nullable = false, unique = true)
     private Ticket ticket;
 
-    @Column(nullable = false, unique = true, length = 500)
+    @Column(nullable = false, unique = true, length = 128)
+    private String ticketCode;
+
+    @Column(nullable = false, columnDefinition = "TEXT")
     private String qrCode;
 
     @Column(nullable = false)
@@ -32,6 +35,8 @@ public class TicketQR {
 
     @PrePersist
     protected void onCreate() {
-        generatedAt = LocalDateTime.now();
+        if (generatedAt == null) {
+            generatedAt = LocalDateTime.now();
+        }
     }
 }

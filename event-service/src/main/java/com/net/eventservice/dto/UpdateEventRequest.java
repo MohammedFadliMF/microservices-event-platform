@@ -31,6 +31,12 @@ public class UpdateEventRequest {
     @DecimalMin(value = "0.0", message = "Price must be positive")
     private Double price;
 
+    @DecimalMin(value = "0.0", message = "VIP price must be positive")
+    private Double vipPrice;
+
+    @DecimalMin(value = "0.0", message = "Early bird price must be positive")
+    private Double earlyBirdPrice;
+
     @Enumerated(EnumType.STRING)
     private EventStatus status;
 

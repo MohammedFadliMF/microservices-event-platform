@@ -20,7 +20,10 @@ public class EventDTO {
     private String location;
     private Integer capacity;
     private String organizerKeycloakId;
+    private String organizerName;
     private Double price;
+    private Double vipPrice;
+    private Double earlyBirdPrice;
     private Integer availableTickets;
     @Enumerated(EnumType.STRING)
     private EventStatus status;

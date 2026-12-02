@@ -21,21 +21,25 @@ import java.util.List;
 @RequestMapping("/api/events")
 @RequiredArgsConstructor
 @Tag(name = "Events", description = "Event management APIs")
-@SecurityRequirement(name = "bearer-jwt")
+@SecurityRequirement(name = "bearerAuth")
 public class EventController {
 
     private final EventService eventService;
 
     @PostMapping
-    @Operation(summary = "Create a new event ( ORGANIZER, ADMIN )")
     @PreAuthorize("hasAnyAuthority('ORGANIZER', 'ADMIN')")
+    @Operation(summary = "Create a new event ( ORGANIZER, ADMIN )")
     public ResponseEntity<EventDTO> createEvent(
             @Valid @RequestBody CreateEventRequest request,
             @AuthenticationPrincipal Jwt jwt) {
 
         String organizerKeycloakId = jwt.getSubject();
+        String organizerName = jwt.getClaimAsString("preferred_username");
+        if (organizerName == null || organizerName.isBlank()) {
+            organizerName = jwt.getClaimAsString("name");
+        }
 
-        EventDTO event = eventService.createEvent(request, organizerKeycloakId);
+        EventDTO event = eventService.createEvent(request, organizerKeycloakId, organizerName);
         return ResponseEntity.status(HttpStatus.CREATED).body(event);
     }
 
@@ -53,7 +57,6 @@ public class EventController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("permitAll()")
     @Operation(summary = "Get event by ID ( permitAll )")
     public ResponseEntity<EventDTO> getEventById(@PathVariable Long id) {
         EventDTO event = eventService.getEventById(id);
@@ -61,7 +64,6 @@ public class EventController {
     }
 
     @GetMapping
-    @PreAuthorize("permitAll()")
     @Operation(summary = "Get all events ( permitAll )")
     public ResponseEntity<List<EventDTO>> getAllEvents() {
         List<EventDTO> events = eventService.getAllEvents();
@@ -78,7 +80,6 @@ public class EventController {
     }
 
     @PostMapping("/search")
-    @PreAuthorize("permitAll()")
     @Operation(summary = "Search events ( permitAll )")
     public ResponseEntity<List<EventDTO>> searchEvents(@RequestBody EventSearchRequest searchRequest) {
         List<EventDTO> events = eventService.searchEvents(searchRequest);

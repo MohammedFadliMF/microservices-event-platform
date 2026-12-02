@@ -34,6 +34,9 @@ public class JwtAuthConverter implements Converter<Jwt, AbstractAuthenticationTo
         }
         realmAccess = jwt.getClaim("realm_access");
         roles = (Collection<String>) realmAccess.get("roles");
+        if (roles == null || roles.isEmpty()) {
+            return Set.of();
+        }
         return roles.stream().map(role->new SimpleGrantedAuthority(role)).collect(Collectors.toSet());
     }
 

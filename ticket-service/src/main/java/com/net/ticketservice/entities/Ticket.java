@@ -5,6 +5,8 @@ import com.net.ticketservice.enums.TicketType;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.math.BigDecimal;
+
 @Entity
 @Table(name = "tickets")
 @Setter
@@ -19,12 +21,18 @@ public class Ticket {
     @Column(nullable = false)
     private Long eventId;
 
-    @Column(nullable = false)
     private Double price;
 
-    @Column(nullable = false)
     @Enumerated(EnumType.STRING)
     private TicketType type;
+
+    private Long ticketTypeId;
+
+    @Column(nullable = false, length = 100)
+    private String ticketTypeName;
+
+    @Column(nullable = false, precision = 10, scale = 2)
+    private BigDecimal pricePaid;
 
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
@@ -37,4 +45,3 @@ public class Ticket {
     @OneToOne(mappedBy = "ticket", cascade = CascadeType.ALL, orphanRemoval = true)
     private TicketQR ticketQR;
 }
-

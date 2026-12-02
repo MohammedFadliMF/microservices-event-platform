@@ -4,6 +4,8 @@ import com.net.ticketservice.enums.ReservationStatus;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -17,7 +19,7 @@ public class ReservationDTO {
     private LocalDateTime reservationDate;
     private ReservationStatus status;
     private Integer quantity;
-    private Double totalAmount;
+    private BigDecimal totalAmount;
     private LocalDateTime expiryDate;
     private List<TicketDTO> tickets;
     private LocalDateTime createdAt;

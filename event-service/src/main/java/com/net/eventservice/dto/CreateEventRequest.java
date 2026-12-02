@@ -34,6 +34,12 @@ public class CreateEventRequest {
     @DecimalMin(value = "0.0", message = "Price must be positive")
     private Double price;
 
+    @DecimalMin(value = "0.0", message = "VIP price must be positive")
+    private Double vipPrice;
+
+    @DecimalMin(value = "0.0", message = "Early bird price must be positive")
+    private Double earlyBirdPrice;
+
     private List<Long> categoryIds;
 }
 

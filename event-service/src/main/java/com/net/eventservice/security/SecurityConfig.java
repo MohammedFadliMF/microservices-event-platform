@@ -2,6 +2,7 @@ package com.net.eventservice.security;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -41,6 +42,10 @@ public class SecurityConfig {
                                                                 "/v3/api-docs/**",
                                                                 "/v3/api-docs")
                                                 .permitAll()
+                                                .requestMatchers(HttpMethod.GET, "/api/events/my-events").authenticated()
+                                                .requestMatchers(HttpMethod.GET, "/api/events", "/api/events/**").permitAll()
+                                                .requestMatchers(HttpMethod.POST, "/api/events/search").permitAll()
+                                                .requestMatchers(HttpMethod.GET, "/api/categories", "/api/categories/**").permitAll()
                                                 // All other requests require authentication
                                                 .anyRequest().authenticated())
                                 .oauth2ResourceServer(oauth2 -> oauth2
@@ -51,7 +56,7 @@ public class SecurityConfig {
         @Bean
         CorsConfigurationSource corsConfigurationSource() {
                 CorsConfiguration corsConfig = new CorsConfiguration();
-                corsConfig.setAllowedOrigins(Arrays.asList("*"));
+                corsConfig.setAllowedOriginPatterns(Arrays.asList("*"));
                 corsConfig.setAllowedMethods(Arrays.asList("*"));
                 corsConfig.setAllowedHeaders(Arrays.asList("*"));
                 corsConfig.setExposedHeaders(Arrays.asList("*"));

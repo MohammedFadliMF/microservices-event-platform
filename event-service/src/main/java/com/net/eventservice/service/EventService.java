@@ -17,9 +17,10 @@ public class EventService {
     private final EventRepository eventRepository;
     private final CategoryRepository categoryRepository;
     private final EventCategoryRepository eventCategoryRepository;
+    private final TicketTypeService ticketTypeService;
 
     @Transactional
-    public EventDTO createEvent(CreateEventRequest request, String organizerKeycloakId) {
+    public EventDTO createEvent(CreateEventRequest request, String organizerKeycloakId, String organizerName) {
         Event event = new Event();
         event.setTitle(request.getTitle());
         event.setDescription(request.getDescription());
@@ -27,11 +28,15 @@ public class EventService {
         event.setLocation(request.getLocation());
         event.setCapacity(request.getCapacity());
         event.setPrice(request.getPrice());
+        event.setVipPrice(request.getVipPrice());
+        event.setEarlyBirdPrice(request.getEarlyBirdPrice());
         event.setOrganizerKeycloakId(organizerKeycloakId);
+        event.setOrganizerName(organizerName);
         event.setStatus(EventStatus.ACTIVE);
         event.setAvailableTickets(request.getCapacity());
 
         event = eventRepository.save(event);
+        ticketTypeService.createDefaultStandardType(event);
 
         if (request.getCategoryIds() != null && !request.getCategoryIds().isEmpty()) {
             for (Long categoryId : request.getCategoryIds()) {
@@ -67,6 +72,8 @@ public class EventService {
             event.setAvailableTickets(event.getAvailableTickets() + difference);
         }
         if (request.getPrice() != null) event.setPrice(request.getPrice());
+        if (request.getVipPrice() != null) event.setVipPrice(request.getVipPrice());
+        if (request.getEarlyBirdPrice() != null) event.setEarlyBirdPrice(request.getEarlyBirdPrice());
         if (request.getStatus() != null) event.setStatus(request.getStatus());
 
         if (request.getCategoryIds() != null) {
@@ -158,7 +165,12 @@ public class EventService {
         dto.setLocation(event.getLocation());
         dto.setCapacity(event.getCapacity());
         dto.setOrganizerKeycloakId(event.getOrganizerKeycloakId());
+        dto.setOrganizerName(event.getOrganizerName() != null && !event.getOrganizerName().isBlank()
+                ? event.getOrganizerName()
+                : "Organizer");
         dto.setPrice(event.getPrice());
+        dto.setVipPrice(event.getVipPrice());
+        dto.setEarlyBirdPrice(event.getEarlyBirdPrice());
         dto.setAvailableTickets(event.getAvailableTickets());
         dto.setStatus(event.getStatus());
         dto.setCreatedAt(event.getCreatedAt());
