@@ -41,3 +41,4 @@ ticket-service/src/main/resources/db/migration/V2__convert_reservation_status_an
 ticket-service/src/main/resources/db/migration/V1__init_and_ticket_snapshot.sql
 event-service/src/main/resources/db/migration/V1__init_and_ticket_types.sql
 api-tests.http
+ticket-service/src/main/resources/db/migration/V3__drop_legacy_ticket_columns.sql

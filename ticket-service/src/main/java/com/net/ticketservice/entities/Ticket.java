@@ -1,7 +1,6 @@
 package com.net.ticketservice.entities;
 
 import com.net.ticketservice.enums.TicketStatus;
-import com.net.ticketservice.enums.TicketType;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -21,11 +20,7 @@ public class Ticket {
     @Column(nullable = false)
     private Long eventId;
 
-    private Double price;
-
-    @Enumerated(EnumType.STRING)
-    private TicketType type;
-
+    @Column(nullable = false)
     private Long ticketTypeId;
 
     @Column(nullable = false, length = 100)

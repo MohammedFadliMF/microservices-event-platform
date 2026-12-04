@@ -72,7 +72,6 @@ public class ReservationService {
                     ticket.setTicketTypeId(item.getTicketTypeId());
                     ticket.setTicketTypeName(item.getName());
                     ticket.setPricePaid(item.getUnitPrice());
-                    ticket.setPrice(item.getUnitPrice().doubleValue());
                     ticket.setStatus(TicketStatus.RESERVED);
                     ticket.setReservation(reservation);
                     tickets.add(ticketRepository.save(ticket));
